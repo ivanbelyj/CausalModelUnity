@@ -14,19 +14,34 @@ public class CausalGenerationDecorator<TFactValue>
     private readonly Func<IFixator<TFactValue>> createFixator;
     private readonly FixationFacadeBuilder<TFactValue> fixationFacadeBuilder;
 
+    [SerializeField]
+    private bool showLogMessages = true;
+
     private FixationFacade<TFactValue> fixationFacade;
     private CausalGenerator<TFactValue> generator;
     private int? seed;
     private bool isReset;
 
+    private string mainCausalModelName;
+
+    public bool ShowLogMessages => showLogMessages;
+
     public CausalGenerationDecorator(
         CausalGenerationConfig<TFactValue> causalGenerationConfig,
-        Func<IFixator<TFactValue>> createFixator = null)
+        Func<IFixator<TFactValue>> createFixator = null,
+        Action<FixationFacadeBuilder<TFactValue>> configureBuilder = null)
     {
         this.causalGenerationConfig = causalGenerationConfig;
         this.createFixator = createFixator;
         fixationFacadeBuilder = CreateFixationFacadeBuilder();
+        configureBuilder(fixationFacadeBuilder);
     }
+
+    // public IEnumerable<InstanceFact<TFactValue>> GetAbstractFactVariantsByVariant(InstanceFactId factId)
+    // {
+    //     var abstractFactId = generator.GetAbstractFact(generator.ModelProvider.GetFact(factId));
+    //     return generator.GetAbstractFactVariants(abstractFactId.InstanceFactId);
+    // }
 
     public void Reset(int? seed = null)
     {
@@ -34,6 +49,11 @@ public class CausalGenerationDecorator<TFactValue>
         this.seed = seed;
 
         isReset = true;
+    }
+
+    public void SetModel(string mainCausalModelName)
+    {
+        this.mainCausalModelName = mainCausalModelName;
     }
 
     public void Fixate()
@@ -46,7 +66,7 @@ public class CausalGenerationDecorator<TFactValue>
         {
             generator = fixationFacade.CreateGenerator(
                 GetSeed(),
-                causalGenerationConfig.ModelName);
+                mainCausalModelName ?? causalGenerationConfig.DefaultModelName);
         }
         generator.FixateRootFacts();
 
@@ -68,7 +88,7 @@ public class CausalGenerationDecorator<TFactValue>
         var builder = new FixationFacadeBuilder<TFactValue>(causalGenerationConfig.CausalBundle);
         builder.UseFixatorFactory(createFixator);
 
-        if (causalGenerationConfig.ShowLogMessages)
+        if (showLogMessages)
         {
             AddLogMessages(builder);
         }
@@ -91,9 +111,9 @@ public class CausalGenerationDecorator<TFactValue>
         FixationFacadeBuilder<TFactValue> builder)
     {
         builder
-            .AddOnFactFixated((sender, fact, isOccurred) =>
+            .AddOnFactFixated((sender, fact, fixationData) =>
             {
-                LogFactFixated(fact, isOccurred);
+                LogFactFixated(fact, fixationData);
             })
             .AddOnBlockImplemented((sender, block, convention, implementation) =>
             {
@@ -120,9 +140,9 @@ public class CausalGenerationDecorator<TFactValue>
 
     private static void LogFactFixated(
         InstanceFact<TFactValue> fixatedFact,
-        bool isHappened)
+        FixationData fixationData)
     {
-        if (isHappened)
+        if (fixationData.IsOccurred)
         {
             Debug.Log(
                 "Fixated: "

@@ -10,30 +10,27 @@ public record CausalGenerationConfig<TFactValue>
 
     [SerializeField]
     [Tooltip(
-        "The name of the model used in generation. Ensure it exists in the causal " +
-        "bundle. Leave empty to use default main model")]
-    private string modelName = "";
-
-    [SerializeField]
-    private bool showLogMessages = true;
+        "The name of the default model used in generation. Ensure it exists in the causal " +
+        "bundle. Leave empty to use default main model configured in the causal bundle.")]
+    private string defaultModelName = "";
 
     [SerializeField]
     [Tooltip("Generation seed, ensuring reproducibility. Set -1 to use random")]
     private int defaultSeed = -1;
 
     public CausalBundle<TFactValue> CausalBundle => bundleAsset.GetCausalBundle<TFactValue>();
-    public string ModelName
+    public string DefaultModelName
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(modelName))
+            if (string.IsNullOrWhiteSpace(defaultModelName))
             {
                 return null;
             }
-            return modelName;
+            return defaultModelName;
         }
     }
-    public bool ShowLogMessages => showLogMessages;
+    
     public int? DefaultSeed
     {
         get

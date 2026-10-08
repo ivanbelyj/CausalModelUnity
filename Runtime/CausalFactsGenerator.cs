@@ -23,7 +23,7 @@ public class CausalFactsGenerator<TFact> : MonoBehaviour
         var elementsByModelInstance = fixationResult
             .ModelInstanceInfoById
             .Values
-            .First(x => x.ModelInstance.ModelName == causalGenerationConfig.ModelName);
+            .First(x => x.ModelInstance.ModelName == causalGenerationConfig.DefaultModelName);
         return elementsByModelInstance
             .OccurredFacts
             .Select(ParseFactValue)
