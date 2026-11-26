@@ -34,7 +34,7 @@ public class CausalGenerationDecorator<TFactValue>
         this.causalGenerationConfig = causalGenerationConfig;
         this.createFixator = createFixator;
         fixationFacadeBuilder = CreateFixationFacadeBuilder();
-        configureBuilder(fixationFacadeBuilder);
+        configureBuilder?.Invoke(fixationFacadeBuilder);
     }
 
     // public IEnumerable<InstanceFact<TFactValue>> GetAbstractFactVariantsByVariant(InstanceFactId factId)
